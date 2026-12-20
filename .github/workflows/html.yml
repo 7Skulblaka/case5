@@ -1,0 +1,32 @@
+name: Build HTML
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CMake and g++
+        run: sudo apt-get update && sudo apt-get install -y cmake g++
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build (and generate HTML)
+        run: cmake --build build
+
+      - name: Upload generated HTML as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: synergy_info
+          path: output/synergy_info.html
+
+      - name: Commit generated HTML back to repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add output/synergy_info.html
+          git commit -m "Auto-generate HTML [skip ci]" || echo "no changes"
+          git push
